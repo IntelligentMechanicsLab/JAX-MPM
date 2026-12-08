@@ -18,6 +18,6 @@ The front is the furthest point where the deposit is thicker than 5 % of H0; a o
 | 2 | 2.85 | 2.40 – 3.02 |
 | 3 | 3.60 | 3.95 |
 
-![deposits](column_collapse.png)
+![deposits](../../docs/column_collapse.png)
 
 `tests/test_drucker_prager.py` checks the return mapping (rest, rotation, elastic compression, tension, projection onto the cone) and compares `jax.grad` of the runout with respect to the friction angle with a central difference.
