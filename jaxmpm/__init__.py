@@ -18,6 +18,7 @@ from jaxmpm.solver import build_solver
 from jaxmpm.shape_functions import build_shape_fn, build_shape_fn_with_grad
 from jaxmpm.transfer import build_p2g, build_g2p
 from jaxmpm.transfer_tpic import build_g2p_tpic
+from jaxmpm.transfer_dp import build_p2g_drucker_prager
 from jaxmpm.transfer_flip import build_p2g_flip, build_grid_op_flip, build_g2p_flip
 from jaxmpm.boundary import build_grid_op, build_grid_op_frictionless
 
@@ -32,6 +33,7 @@ __all__ = [
     "build_p2g",
     "build_g2p",
     "build_g2p_tpic",
+    "build_p2g_drucker_prager",
     "build_p2g_flip",
     "build_grid_op_flip",
     "build_g2p_flip",
