@@ -44,18 +44,23 @@ def build_p2g_drucker_prager(cfg, E, nu, friction_angle):
         ok = q > 1e-20
         return jnp.where(ok, jnp.sqrt(jnp.where(ok, q, 1.0)), 0.0)
 
-    def sym_fun(A, f, df):
-        # f of a symmetric 2x2 matrix in closed form, no eigenvectors needed
+    def even(q, exact, c1):
+        # exact(sqrt(q)), Taylor 1 + c1 q for tiny q so the gradient stays finite and float32 exact
+        small = q < 1e-6
+        return jnp.where(small, 1 + c1 * q, exact(jnp.sqrt(jnp.where(small, 1.0, q))))
+
+    def sym_fun(A, mean, slope):
+        # f(A) = mean I + slope (A - m I) for symmetric 2x2 A with eigenvalues m +- sqrt(q)
         m = 0.5 * (A[:, 0, 0] + A[:, 1, 1])
-        r = safe_sqrt((0.5 * (A[:, 0, 0] - A[:, 1, 1])) ** 2 + A[:, 0, 1] ** 2)
-        ok = r > 1e-10
-        rs = jnp.where(ok, r, 1e-3 * (jnp.abs(m) + 1))  # unused value, kept inside the domain of log
-        slope = jnp.where(ok, (f(m + rs) - f(m - rs)) / (2 * rs), df(m))
-        mean = jnp.where(ok, 0.5 * (f(m + rs) + f(m - rs)), f(m))
-        return mean[:, None, None] * eye + slope[:, None, None] * (A - m[:, None, None] * eye)
+        q = (0.5 * (A[:, 0, 0] - A[:, 1, 1])) ** 2 + A[:, 0, 1] ** 2
+        return mean(m, q)[:, None, None] * eye + slope(m, q)[:, None, None] * (A - m[:, None, None] * eye)
+
+    # mean and divided difference of log and exp in closed form, no cancellation between f(m + r) and f(m - r)
+    log = (lambda m, q: 0.5 * jnp.log(m**2 - q), lambda m, q: even(q / m**2, lambda t: jnp.arctanh(t) / t, 1 / 3) / m)
+    exp = (lambda m, q: jnp.exp(m) * even(q, jnp.cosh, 1 / 2), lambda m, q: jnp.exp(m) * even(q, lambda r: jnp.sinh(r) / r, 1 / 6))
 
     def project(F):
-        eps = 0.5 * sym_fun(F @ jnp.swapaxes(F, -1, -2), jnp.log, lambda s: 1 / s)  # Hencky strain
+        eps = 0.5 * sym_fun(F @ jnp.swapaxes(F, -1, -2), *log)  # Hencky strain
         tr = jnp.trace(eps, axis1=1, axis2=2)[:, None, None]
         dev = eps - tr / 2 * eye
         ndev = safe_sqrt((dev**2).sum((1, 2)))[:, None, None]
@@ -63,7 +68,7 @@ def build_p2g_drucker_prager(cfg, E, nu, friction_angle):
         eps_new = jnp.where(
             tr >= 0, 0.0, jnp.where(dgamma > 0, eps - dgamma * dev / jnp.where(ndev > 0, ndev, 1.0), eps)
         )
-        F = sym_fun(eps_new, jnp.exp, jnp.exp) @ sym_fun(-eps, jnp.exp, jnp.exp) @ F
+        F = sym_fun(eps_new, *exp) @ sym_fun(-eps, *exp) @ F
         tau = 2 * mu * eps_new + lam * jnp.trace(eps_new, axis1=1, axis2=2)[:, None, None] * eye
         return F, tau
 
