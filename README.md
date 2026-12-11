@@ -65,6 +65,7 @@ JAX-MPM/
 │   ├── transfer_tpic.py            #   G2P transfer — TPIC (Taylor PIC)
 │   ├── transfer_flip.py            #   P2G & G2P transfers — FLIP/PIC blend
 │   ├── transfer_wls.py             #   P2G & G2P transfers — WLS boundary correction
+│   ├── transfer_dp.py              #   P2G transfer — Drucker–Prager granular media
 │   ├── boundary.py                 #   Grid operations: Coulomb friction, frictionless
 │   ├── solver.py                   #   Differentiable time-stepper (scan + remat)
 │   └── solver_wls.py               #   Convenience wrapper: solver with WLS kernels
@@ -76,9 +77,14 @@ JAX-MPM/
 │   │   ├── train.py                #   Gradient-based friction inversion (APIC kernel)
 │   │   ├── train_wls.py            #   Same inversion with WLS-corrected kernel
 │   │   └── plot_results.py         #   Visualisation
-│   └── dam_break_validation/           §4.1.1 — transfer scheme comparison
+│   ├── dam_break_validation/           §4.1.1 — transfer scheme comparison
+│   │   ├── README.md
+│   │   └── run_validation.py       #   APIC / TPIC / FLIP vs Ritter analytical solution
+│   └── granular_column_collapse/       Drucker–Prager sand column vs Lube et al. (2005)
 │       ├── README.md
-│       └── run_validation.py       #   APIC / TPIC / FLIP vs Ritter analytical solution
+│       └── run_column_collapse.py
+│
+├── tests/                          # pytest
 │
 ├── docs/                           # Figures used in this README
 ├── requirements.txt
@@ -163,6 +169,7 @@ for a complete, runnable inverse-problem workflow.
 |---------|---------|-------------|
 | [Dam-break validation](examples/dam_break_validation/) | §4.1.1 | Compare APIC / TPIC / FLIP against the Ritter analytical solution |
 | [Dam-break friction inversion](examples/dam_break_friction_inversion/) | §5.3 | Recover spatially varying bottom friction from sparse Lagrangian observations |
+| [Granular column collapse](examples/granular_column_collapse/) | — | Drucker–Prager sand column collapse vs the Lube et al. (2005) runout scaling |
 *More examples will be added progressively.*
 
 ---
