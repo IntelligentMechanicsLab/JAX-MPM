@@ -176,7 +176,7 @@ for a complete, runnable inverse-problem workflow.
 
 ## Citation 🔥
 
-If you use JAX-MPM in your research, please cite the published article:
+If you use JAX-MPM or a version derived from it in published research, please cite Du and He (2026), Engineering with Computers, DOI: 10.1007/s00366-026-02320-6. If you release a fork or build another package using JAX-MPM code, please acknowledge JAX-MPM in your README and link to the original repository.
 
 ```bibtex
 @article{du2026jax,
